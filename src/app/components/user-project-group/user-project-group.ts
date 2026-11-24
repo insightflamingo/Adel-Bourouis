@@ -34,18 +34,21 @@ export class UserProjectGroup {
   }
 
   readonly projectGroups = computed<ProjectTaskGroup[]>(() => {
-    const currentUserId = this.user()?.id ?? this.userId();
-    if (currentUserId === undefined) {
+    const rawId = this.user()?.id ?? this.userId();
+    if (rawId === undefined) {
       return [];
     }
+    const currentUserId = Number(rawId);
 
     const sourceProjects = this.projects() ?? this.allProjects();
 
     return sourceProjects
       .map((proj) => {
-        const userTasks = (proj.tasks ?? []).filter((t) => t.assigneeId === currentUserId);
+        const userTasks = (proj.tasks ?? []).filter(
+          (t) => t.assigneeId !== undefined && Number(t.assigneeId) === currentUserId
+        );
         return {
-          projectId: proj.id,
+          projectId: Number(proj.id),
           projectName: proj.name,
           projectStatus: proj.status,
           tasks: userTasks,

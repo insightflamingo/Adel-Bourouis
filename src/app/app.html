@@ -1,22 +1,52 @@
 <div class="min-h-screen bg-slate-50/80 text-slate-900 font-sans antialiased">
   <!-- Header / Navigation -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
       <!-- Logo et titre -->
-      <div class="flex items-center gap-4">
-        <div class="h-11 w-11 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+      <div class="flex items-center gap-4 min-w-0">
+        <div class="h-11 w-11 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm shrink-0">
           TF
         </div>
-        <div>
-          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+        <div class="min-w-0">
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
             {{ title() }}
           </h1>
-          <p class="text-xs text-slate-500 font-medium">Gestion collaborative des projets & équipes</p>
+          <p class="text-xs text-slate-500 font-medium truncate">Gestion collaborative des projets & équipes</p>
         </div>
       </div>
 
-      <!-- Basculement de vue générique -->
-      <div>
+      <!-- Actions d'en-tête -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Compteur de favoris -->
+        <div
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all select-none"
+          [class.bg-amber-50]="favoritesService.count() > 0"
+          [class.border-amber-200]="favoritesService.count() > 0"
+          [class.text-amber-800]="favoritesService.count() > 0"
+          [class.bg-slate-50]="favoritesService.count() === 0"
+          [class.border-slate-200]="favoritesService.count() === 0"
+          [class.text-slate-500]="favoritesService.count() === 0"
+        >
+          <span class="text-sm leading-none" [class.text-amber-500]="favoritesService.count() > 0">★</span>
+          <span>Favoris ({{ favoritesService.count() }})</span>
+        </div>
+
+        <!-- Bouton Barre latérale : Projets récents -->
+        <button
+          type="button"
+          (click)="recentProjectsService.toggleSidebar()"
+          title="Afficher les derniers projets consultés"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-600 transition-all cursor-pointer shadow-2xs"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="hidden sm:inline">Récents</span>
+          <span class="px-1.5 py-0.2 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">
+            {{ recentProjectsService.count() }}
+          </span>
+        </button>
+
         <app-view-toggle [(activeView)]="currentView" />
       </div>
     </div>
@@ -30,4 +60,136 @@
       <app-user-list />
     }
   </main>
+
+  <!-- Barre latérale : Derniers projets consultés (RecentProjectsService) -->
+  @if (recentProjectsService.isSidebarOpen()) {
+    <!-- Overlay sombre -->
+    <div
+      (click)="recentProjectsService.closeSidebar()"
+      class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs transition-opacity"
+    ></div>
+
+    <!-- Tiroir latéral -->
+    <aside
+      class="fixed top-0 right-0 z-50 h-full w-full max-w-sm sm:max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col transform transition-transform duration-300 ease-in-out"
+    >
+      <!-- En-tête du volet -->
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="h-8 w-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Projets récents</h3>
+            <p class="text-xs text-slate-500">5 dernières consultations (sans doublon)</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          (click)="recentProjectsService.closeSidebar()"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Liste des projets récents -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-3">
+        @for (project of recentProjectsService.recentProjects(); track project.id) {
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:shadow-sm transition-all space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="text-sm font-bold text-slate-900 leading-snug">
+                {{ project.name }}
+              </h4>
+              <span
+                class="px-2 py-0.5 rounded-md text-[11px] font-semibold shrink-0"
+                [class.bg-amber-100]="project.status === 'En attente'"
+                [class.text-amber-800]="project.status === 'En attente'"
+                [class.bg-sky-100]="project.status === 'En cours'"
+                [class.text-sky-800]="project.status === 'En cours'"
+                [class.bg-emerald-100]="project.status === 'Terminé'"
+                [class.text-emerald-800]="project.status === 'Terminé'"
+              >
+                {{ project.status }}
+              </span>
+            </div>
+
+            <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+              {{ project.description }}
+            </p>
+
+            <div class="flex items-center justify-between text-xs text-slate-600 pt-1 border-t border-slate-200/60">
+              <span>Budget : <strong class="text-indigo-600">{{ project.budget | currency:'TND':'symbol':'1.0-0' }}</strong></span>
+              <span>{{ project.tasks.length }} tâche{{ project.tasks.length > 1 ? 's' : '' }}</span>
+            </div>
+          </div>
+        } @empty {
+          <div class="py-12 text-center text-sm text-slate-400 italic space-y-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mx-auto text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p>Aucun projet consulté récemment</p>
+            <p class="text-xs text-slate-500">Cliquez sur « Consulter le projet » sur une fiche pour l'ajouter ici.</p>
+          </div>
+        }
+      </div>
+
+      <!-- Pied du tiroir -->
+      @if (recentProjectsService.count() > 0) {
+        <div class="p-4 border-t border-slate-100">
+          <button
+            type="button"
+            (click)="recentProjectsService.clear()"
+            class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer"
+          >
+            Vider l'historique
+          </button>
+        </div>
+      }
+    </aside>
+  }
+
+  <!-- Notifications Flottantes (NotificationService) -->
+  <div class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none">
+    @for (notif of notificationService.notifications(); track notif.id) {
+      <div
+        class="pointer-events-auto flex items-center justify-between gap-3 p-3.5 rounded-xl shadow-lg border text-sm font-medium transition-all transform translate-y-0"
+        [class.bg-emerald-50]="notif.type === 'success'"
+        [class.border-emerald-200]="notif.type === 'success'"
+        [class.text-emerald-900]="notif.type === 'success'"
+        [class.bg-sky-50]="notif.type === 'info'"
+        [class.border-sky-200]="notif.type === 'info'"
+        [class.text-sky-900]="notif.type === 'info'"
+        [class.bg-amber-50]="notif.type === 'warning'"
+        [class.border-amber-200]="notif.type === 'warning'"
+        [class.text-amber-900]="notif.type === 'warning'"
+        [class.bg-rose-50]="notif.type === 'error'"
+        [class.border-rose-200]="notif.type === 'error'"
+        [class.text-rose-900]="notif.type === 'error'"
+      >
+        <div class="flex items-center gap-2">
+          @switch (notif.type) {
+            @case ('success') { <span class="text-emerald-600 font-bold">✔</span> }
+            @case ('warning') { <span class="text-amber-600 font-bold">⚠</span> }
+            @case ('error') { <span class="text-rose-600 font-bold">✖</span> }
+            @default { <span class="text-sky-600 font-bold">ℹ</span> }
+          }
+          <span>{{ notif.message }}</span>
+        </div>
+
+        <button
+          type="button"
+          (click)="notificationService.dismiss(notif.id)"
+          class="text-xs p-1 rounded-md opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+    }
+  </div>
 </div>

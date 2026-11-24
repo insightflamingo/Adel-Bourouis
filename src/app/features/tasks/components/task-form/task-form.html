@@ -1,0 +1,259 @@
+<div class="flex flex-col max-h-[90vh]">
+  <!-- En-tête élégant intégré dans la boîte de dialogue -->
+  <div class="px-6 py-5 sm:px-8 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between gap-4 shrink-0">
+    <div class="flex items-center gap-3.5 min-w-0">
+      <div class="h-10 w-10 rounded-2xl bg-indigo-600/10 text-indigo-600 flex items-center justify-center shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h3 class="text-lg font-bold text-slate-900 tracking-tight truncate">
+            {{ isEditMode() ? 'Modifier la tâche' : 'Nouvelle Tâche' }}
+          </h3>
+          @if (isEditMode()) {
+            <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
+              Tâche #{{ taskInput()?.id }}
+            </span>
+          }
+        </div>
+        <p class="text-xs text-slate-500 truncate">
+          {{ isEditMode() ? 'Modifiez les informations de la tâche.' : 'Renseignez les détails pour ajouter une tâche au projet.' }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Bouton de fermeture intégré dans l'en-tête -->
+    <button
+      type="button"
+      (click)="onCancel()"
+      title="Fermer"
+      class="h-9 w-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer shrink-0"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Corps défilable du formulaire -->
+  <div class="overflow-y-auto px-6 py-6 sm:px-8">
+    <form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="space-y-5" novalidate>
+      <!-- Titre (Text - Obligatoire, min 3 caractères) -->
+      <div>
+        <label for="title" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+          Titre de la tâche <span class="text-rose-500">*</span>
+        </label>
+        <input
+          type="text"
+          id="title"
+          formControlName="title"
+          placeholder="Ex: Conception de la base de données"
+          class="w-full px-4 py-2.5 rounded-xl border text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2"
+          [class.border-slate-300]="!isInvalid('title')"
+          [class.bg-white]="!isInvalid('title')"
+          [class.text-slate-900]="!isInvalid('title')"
+          [class.focus:border-indigo-500]="!isInvalid('title')"
+          [class.focus:ring-indigo-500/20]="!isInvalid('title')"
+          [class.border-rose-400]="isInvalid('title')"
+          [class.bg-rose-50/20]="isInvalid('title')"
+          [class.text-rose-900]="isInvalid('title')"
+          [class.focus:border-rose-500]="isInvalid('title')"
+          [class.focus:ring-rose-500/20]="isInvalid('title')"
+        />
+        @if (isInvalid('title')) {
+          <div class="mt-1 space-y-0.5">
+            @if (hasError('title', 'required')) {
+              <p class="text-xs text-rose-600">Le titre de la tâche est obligatoire.</p>
+            }
+            @if (hasError('title', 'minlength')) {
+              <p class="text-xs text-rose-600">Le titre doit comporter au moins 3 caractères.</p>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Description (Textarea - Facultatif, max 200 caractères) -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="description" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+            Description
+          </label>
+          <span
+            class="text-xs"
+            [class.text-slate-400]="!hasError('description', 'maxlength')"
+            [class.text-rose-600]="hasError('description', 'maxlength')"
+            [class.font-semibold]="hasError('description', 'maxlength')"
+          >
+            {{ taskForm.get('description')?.value?.length || 0 }} / 200
+          </span>
+        </div>
+        <textarea
+          id="description"
+          formControlName="description"
+          rows="3"
+          placeholder="Détails, spécifications ou critères d'acceptation..."
+          class="w-full px-4 py-2.5 rounded-xl border text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2"
+          [class.border-slate-300]="!isInvalid('description')"
+          [class.bg-white]="!isInvalid('description')"
+          [class.text-slate-900]="!isInvalid('description')"
+          [class.focus:border-indigo-500]="!isInvalid('description')"
+          [class.focus:ring-indigo-500/20]="!isInvalid('description')"
+          [class.border-rose-400]="isInvalid('description')"
+          [class.bg-rose-50/20]="isInvalid('description')"
+          [class.text-rose-900]="isInvalid('description')"
+          [class.focus:border-rose-500]="isInvalid('description')"
+          [class.focus:ring-rose-500/20]="isInvalid('description')"
+        ></textarea>
+        @if (isInvalid('description')) {
+          <div class="mt-1">
+            @if (hasError('description', 'maxlength')) {
+              <p class="text-xs text-rose-600">La description ne peut pas dépasser 200 caractères.</p>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Grille : Priorité et Statut -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Priorité (Select - Obligatoire) -->
+        <div>
+          <label for="priority" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+            Priorité <span class="text-rose-500">*</span>
+          </label>
+          <select
+            id="priority"
+            formControlName="priority"
+            class="w-full px-4 py-2.5 rounded-xl border text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2"
+            [class.border-slate-300]="!isInvalid('priority')"
+            [class.bg-white]="!isInvalid('priority')"
+            [class.text-slate-900]="!isInvalid('priority')"
+            [class.focus:border-indigo-500]="!isInvalid('priority')"
+            [class.focus:ring-indigo-500/20]="!isInvalid('priority')"
+            [class.border-rose-400]="isInvalid('priority')"
+            [class.bg-rose-50/20]="isInvalid('priority')"
+            [class.text-rose-900]="isInvalid('priority')"
+            [class.focus:border-rose-500]="isInvalid('priority')"
+            [class.focus:ring-rose-500/20]="isInvalid('priority')"
+          >
+            @for (p of priorities; track p) {
+              <option [value]="p">{{ p }}</option>
+            }
+          </select>
+          @if (isInvalid('priority')) {
+            <div class="mt-1">
+              @if (hasError('priority', 'required')) {
+                <p class="text-xs text-rose-600">La priorité est obligatoire.</p>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Statut (Select - Obligatoire) -->
+        <div>
+          <label for="status" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+            Statut <span class="text-rose-500">*</span>
+          </label>
+          <select
+            id="status"
+            formControlName="status"
+            class="w-full px-4 py-2.5 rounded-xl border text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2"
+            [class.border-slate-300]="!isInvalid('status')"
+            [class.bg-white]="!isInvalid('status')"
+            [class.text-slate-900]="!isInvalid('status')"
+            [class.focus:border-indigo-500]="!isInvalid('status')"
+            [class.focus:ring-indigo-500/20]="!isInvalid('status')"
+            [class.border-rose-400]="isInvalid('status')"
+            [class.bg-rose-50/20]="isInvalid('status')"
+            [class.text-rose-900]="isInvalid('status')"
+            [class.focus:border-rose-500]="isInvalid('status')"
+            [class.focus:ring-rose-500/20]="isInvalid('status')"
+          >
+            @for (s of statuses; track s) {
+              <option [value]="s">{{ s }}</option>
+            }
+          </select>
+          @if (isInvalid('status')) {
+            <div class="mt-1">
+              @if (hasError('status', 'required')) {
+                <p class="text-xs text-rose-600">Le statut est obligatoire.</p>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Grille : Date d'échéance et Utilisateur assigné -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Date d'échéance (Date - Obligatoire) -->
+        <div>
+          <label for="dueDate" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+            Date d'échéance <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="date"
+            id="dueDate"
+            formControlName="dueDate"
+            class="w-full px-4 py-2.5 rounded-xl border text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2"
+            [class.border-slate-300]="!isInvalid('dueDate')"
+            [class.bg-white]="!isInvalid('dueDate')"
+            [class.text-slate-900]="!isInvalid('dueDate')"
+            [class.focus:border-indigo-500]="!isInvalid('dueDate')"
+            [class.focus:ring-indigo-500/20]="!isInvalid('dueDate')"
+            [class.border-rose-400]="isInvalid('dueDate')"
+            [class.bg-rose-50/20]="isInvalid('dueDate')"
+            [class.text-rose-900]="isInvalid('dueDate')"
+            [class.focus:border-rose-500]="isInvalid('dueDate')"
+            [class.focus:ring-rose-500/20]="isInvalid('dueDate')"
+          />
+          @if (isInvalid('dueDate')) {
+            <div class="mt-1">
+              @if (hasError('dueDate', 'required')) {
+                <p class="text-xs text-rose-600">La date d'échéance est obligatoire.</p>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Utilisateur assigné (Select - Facultatif) -->
+        <div>
+          <label for="assigneeId" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+            Utilisateur assigné
+          </label>
+          <select
+            id="assigneeId"
+            formControlName="assigneeId"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+          >
+            <option [ngValue]="null">Non assigné</option>
+            @for (user of users(); track user.id) {
+              <option [ngValue]="user.id">
+                {{ user.name }} ({{ user.role }})
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <!-- Barre d'actions du pied de modale -->
+      <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+        <button
+          type="button"
+          (click)="onCancel()"
+          class="px-5 py-2.5 rounded-xl font-semibold text-sm text-slate-600 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+        >
+          Annuler
+        </button>
+
+        <button
+          type="submit"
+          [disabled]="taskForm.invalid"
+          class="px-6 py-2.5 rounded-xl font-semibold text-sm text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md shadow-indigo-600/20 cursor-pointer"
+        >
+          {{ isEditMode() ? 'Modifier la tâche' : 'Ajouter la tâche' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

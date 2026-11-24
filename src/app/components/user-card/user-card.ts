@@ -44,11 +44,11 @@ export class UserCard {
   });
 
   readonly userTasks = computed<TaskModel[]>(() => {
-    const userId = this.user().id;
+    const userId = Number(this.user().id);
     const tasks: TaskModel[] = [];
     for (const project of this.effectiveProjects()) {
       for (const task of project.tasks ?? []) {
-        if (task.assigneeId === userId) {
+        if (task.assigneeId !== undefined && Number(task.assigneeId) === userId) {
           tasks.push(task);
         }
       }

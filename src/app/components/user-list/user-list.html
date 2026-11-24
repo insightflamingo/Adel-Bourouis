@@ -7,6 +7,9 @@
         <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
           {{ filteredUsers().length }}
         </span>
+        <span class="text-xs px-2.5 py-0.5 rounded-md font-mono bg-slate-100 text-slate-600 border border-slate-200" title="Identifiant unique de l'instance ProjectService">
+          ProjectService ID: {{ projectService.id }}
+        </span>
       </h2>
       <p class="text-sm text-slate-500 mt-1">Vue d’ensemble des collaborateurs et de leurs tâches assignées</p>
     </div>
@@ -25,6 +28,28 @@
       />
     </div>
   </div>
+
+  <!-- Indicateur de chargement -->
+  @if (userService.loading()) {
+    <div class="py-12 flex flex-col items-center justify-center text-slate-500">
+      <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-indigo-600 border-t-transparent mb-3"></div>
+      <p class="text-sm font-medium">Chargement des utilisateurs depuis le serveur HTTP...</p>
+    </div>
+  }
+
+  <!-- Message d'erreur HTTP -->
+  @if (userService.error(); as err) {
+    <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start gap-3">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <div>
+        <p class="font-semibold text-sm">Erreur de connexion au serveur HTTP</p>
+        <p class="text-xs text-rose-700 mt-0.5">{{ err }}</p>
+        <p class="text-xs text-rose-600 mt-1 italic">Assurez-vous que json-server est démarré via <code class="bg-rose-100 px-1 py-0.5 rounded font-mono">npm run api</code>.</p>
+      </div>
+    </div>
+  }
 
   <!-- Vue détaillée des projets de l'utilisateur sélectionné -->
   @if (selectedUser(); as selected) {

@@ -30,6 +30,11 @@ export class TaskItem {
 
   readonly taskStatusChange = output<Task['status']>();
   readonly taskDelete = output<number>();
+  readonly taskEdit = output<Task>();
+
+  editTask(): void {
+    this.taskEdit.emit(this.task());
+  }
 
   deleteTask(): void {
     this.taskDelete.emit(this.task().id);

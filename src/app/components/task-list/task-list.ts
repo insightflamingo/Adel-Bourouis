@@ -19,6 +19,7 @@ export class TaskList {
 
   readonly taskStatusChange = output<{ taskId: number; newStatus: TaskModel['status']; projectId?: number }>();
   readonly taskDelete = output<{ taskId: number; projectId?: number }>();
+  readonly taskEdit = output<{ task: TaskModel; projectId?: number }>();
 
   readonly statusFilter = signal<TaskFilter>('Toutes');
 
@@ -43,9 +44,14 @@ export class TaskList {
     this.statusFilter.set(filter);
   }
 
+  onTaskEdit(task: TaskModel): void {
+    this.taskEdit.emit({ task, projectId: this.projectId() });
+  }
+
   getAssigneeName(assigneeId?: number): string | undefined {
-    if (!assigneeId) return undefined;
-    return this.users().find((u) => u.id === assigneeId)?.name;
+    if (assigneeId === undefined || assigneeId === null) return undefined;
+    const targetId = Number(assigneeId);
+    return this.users().find((u) => Number(u.id) === targetId)?.name;
   }
 
   onTaskStatusChange(taskId: number, newStatus: TaskModel['status']): void {

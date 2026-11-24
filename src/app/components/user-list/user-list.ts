@@ -15,8 +15,8 @@ import { UserProjectGroup } from '../user-project-group/user-project-group';
   styleUrl: './user-list.css',
 })
 export class UserList {
-  protected readonly userService = inject(UserService);
-  protected readonly projectService = inject(ProjectService);
+  readonly userService = inject(UserService);
+  readonly projectService = inject(ProjectService);
 
   readonly users = signal<User[]>([]);
   readonly projects = signal<ProjectModel[]>([]);
@@ -24,6 +24,8 @@ export class UserList {
   readonly selectedUser = signal<User | null>(null);
 
   constructor() {
+    console.log(`[UserList] ProjectService id : ${this.projectService.id}`);
+
     this.userService.getUsers().subscribe((users) => {
       this.users.set(users);
     });
@@ -49,8 +51,9 @@ export class UserList {
   });
 
   getUserProjects(userId: number): ProjectModel[] {
+    const targetId = Number(userId);
     return this.projects().filter((project) =>
-      project.tasks?.some((task) => task.assigneeId === userId)
+      project.tasks?.some((task) => task.assigneeId !== undefined && Number(task.assigneeId) === targetId)
     );
   }
 

@@ -44,6 +44,7 @@
         [assigneeName]="getAssigneeName(task.assigneeId)"
         (taskStatusChange)="onTaskStatusChange(task.id, $event)"
         (taskDelete)="onTaskDelete($event)"
+        (taskEdit)="onTaskEdit($event)"
       />
     </li>
   } @empty {
