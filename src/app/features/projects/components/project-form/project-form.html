@@ -40,6 +40,19 @@
   <!-- Corps défilable du formulaire -->
   <div class="overflow-y-auto px-6 py-6 sm:px-8">
     <form #projectForm="ngForm" (ngSubmit)="onSubmit(projectForm)" class="space-y-6" novalidate>
+      <p class="text-xs text-slate-500">
+        Les champs marqués d'un <span class="text-rose-500 font-bold">*</span> sont obligatoires.
+      </p>
+
+      @if (submitError(); as err) {
+        <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2.5 text-xs font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>{{ err }}</span>
+        </div>
+      }
+
       <!-- SECTION 1 (Bonus ngModelGroup) : Informations générales -->
       <fieldset
         ngModelGroup="generalInfo"
@@ -63,9 +76,14 @@
 
         <!-- Nom du projet (Text, Obligatoire, min 3 caractères) -->
         <div>
-          <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-            Nom du projet <span class="text-rose-500">*</span>
-          </label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+              Nom du projet <span class="text-rose-500">*</span>
+            </label>
+            @if (isFieldValid(nameModel)) {
+              <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+            }
+          </div>
           <input
             type="text"
             id="name"
@@ -75,12 +93,19 @@
             minlength="3"
             #nameModel="ngModel"
             placeholder="Ex: Refonte du portail client"
-            class="w-full px-4 py-2.5 rounded-xl border bg-white text-slate-900 text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            [class.border-slate-300]="!(nameModel.invalid && (nameModel.touched || nameModel.dirty))"
-            [class.border-rose-400]="nameModel.invalid && (nameModel.touched || nameModel.dirty)"
-            [class.focus:border-indigo-500]="!(nameModel.invalid && (nameModel.touched || nameModel.dirty))"
+            class="w-full px-4 py-2.5 rounded-xl border bg-white text-slate-900 text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2"
+            [class.border-slate-300]="!isFieldInvalid(nameModel) && !isFieldValid(nameModel)"
+            [class.focus:border-indigo-500]="!isFieldInvalid(nameModel) && !isFieldValid(nameModel)"
+            [class.focus:ring-indigo-500/20]="!isFieldInvalid(nameModel) && !isFieldValid(nameModel)"
+            [class.border-emerald-400]="isFieldValid(nameModel)"
+            [class.focus:border-emerald-500]="isFieldValid(nameModel)"
+            [class.focus:ring-emerald-500/20]="isFieldValid(nameModel)"
+            [class.border-rose-400]="isFieldInvalid(nameModel)"
+            [class.bg-rose-50/20]="isFieldInvalid(nameModel)"
+            [class.focus:border-rose-500]="isFieldInvalid(nameModel)"
+            [class.focus:ring-rose-500/20]="isFieldInvalid(nameModel)"
           />
-          @if (nameModel.invalid && (nameModel.touched || nameModel.dirty)) {
+          @if (isFieldInvalid(nameModel)) {
             <div class="mt-1 space-y-0.5">
               @if (nameModel.errors?.['required']) {
                 <p class="text-xs text-rose-600">Le nom du projet est obligatoire.</p>
@@ -94,9 +119,14 @@
 
         <!-- Description (Textarea, Obligatoire, min 10 caractères) -->
         <div>
-          <label for="description" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-            Description <span class="text-rose-500">*</span>
-          </label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="description" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+              Description <span class="text-rose-500">*</span>
+            </label>
+            @if (isFieldValid(descModel)) {
+              <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+            }
+          </div>
           <textarea
             id="description"
             name="description"
@@ -106,12 +136,19 @@
             minlength="10"
             #descModel="ngModel"
             placeholder="Décrivez les objectifs et le périmètre du projet..."
-            class="w-full px-4 py-2.5 rounded-xl border bg-white text-slate-900 text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            [class.border-slate-300]="!(descModel.invalid && (descModel.touched || descModel.dirty))"
-            [class.border-rose-400]="descModel.invalid && (descModel.touched || descModel.dirty)"
-            [class.focus:border-indigo-500]="!(descModel.invalid && (descModel.touched || descModel.dirty))"
+            class="w-full px-4 py-2.5 rounded-xl border bg-white text-slate-900 text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2"
+            [class.border-slate-300]="!isFieldInvalid(descModel) && !isFieldValid(descModel)"
+            [class.focus:border-indigo-500]="!isFieldInvalid(descModel) && !isFieldValid(descModel)"
+            [class.focus:ring-indigo-500/20]="!isFieldInvalid(descModel) && !isFieldValid(descModel)"
+            [class.border-emerald-400]="isFieldValid(descModel)"
+            [class.focus:border-emerald-500]="isFieldValid(descModel)"
+            [class.focus:ring-emerald-500/20]="isFieldValid(descModel)"
+            [class.border-rose-400]="isFieldInvalid(descModel)"
+            [class.bg-rose-50/20]="isFieldInvalid(descModel)"
+            [class.focus:border-rose-500]="isFieldInvalid(descModel)"
+            [class.focus:ring-rose-500/20]="isFieldInvalid(descModel)"
           ></textarea>
-          @if (descModel.invalid && (descModel.touched || descModel.dirty)) {
+          @if (isFieldInvalid(descModel)) {
             <div class="mt-1 space-y-0.5">
               @if (descModel.errors?.['required']) {
                 <p class="text-xs text-rose-600">La description est obligatoire.</p>
@@ -127,26 +164,38 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <!-- Statut (Select, Obligatoire) -->
           <div>
-            <label for="status" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-              Statut <span class="text-rose-500">*</span>
-            </label>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="status" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+                Statut <span class="text-rose-500">*</span>
+              </label>
+              @if (isFieldValid(statusModel)) {
+                <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+              }
+            </div>
             <select
               id="status"
               name="status"
               [(ngModel)]="formData.status"
               required
               #statusModel="ngModel"
-              class="w-full px-4 py-2.5 rounded-xl border bg-white text-slate-900 text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              [class.border-slate-300]="!(statusModel.invalid && (statusModel.touched || statusModel.dirty))"
-              [class.border-rose-400]="statusModel.invalid && (statusModel.touched || statusModel.dirty)"
-              [class.focus:border-indigo-500]="!(statusModel.invalid && (statusModel.touched || statusModel.dirty))"
+              class="w-full px-4 py-2.5 rounded-xl border bg-white text-slate-900 text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2"
+              [class.border-slate-300]="!isFieldInvalid(statusModel) && !isFieldValid(statusModel)"
+              [class.focus:border-indigo-500]="!isFieldInvalid(statusModel) && !isFieldValid(statusModel)"
+              [class.focus:ring-indigo-500/20]="!isFieldInvalid(statusModel) && !isFieldValid(statusModel)"
+              [class.border-emerald-400]="isFieldValid(statusModel)"
+              [class.focus:border-emerald-500]="isFieldValid(statusModel)"
+              [class.focus:ring-emerald-500/20]="isFieldValid(statusModel)"
+              [class.border-rose-400]="isFieldInvalid(statusModel)"
+              [class.bg-rose-50/20]="isFieldInvalid(statusModel)"
+              [class.focus:border-rose-500]="isFieldInvalid(statusModel)"
+              [class.focus:ring-rose-500/20]="isFieldInvalid(statusModel)"
             >
               <option value="" disabled>Sélectionnez un statut</option>
               @for (st of statuses; track st) {
                 <option [value]="st">{{ st }}</option>
               }
             </select>
-            @if (statusModel.invalid && (statusModel.touched || statusModel.dirty)) {
+            @if (isFieldInvalid(statusModel)) {
               <div class="mt-1">
                 @if (statusModel.errors?.['required']) {
                   <p class="text-xs text-rose-600">Le statut est obligatoire.</p>
@@ -157,9 +206,14 @@
 
           <!-- Date de début (Date, Obligatoire) -->
           <div>
-            <label for="startDate" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-              Date de début <span class="text-rose-500">*</span>
-            </label>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="startDate" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+                Date de début <span class="text-rose-500">*</span>
+              </label>
+              @if (isFieldValid(dateModel)) {
+                <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+              }
+            </div>
             <input
               type="date"
               id="startDate"
@@ -167,12 +221,19 @@
               [(ngModel)]="formData.startDate"
               required
               #dateModel="ngModel"
-              class="w-full px-4 py-2.5 rounded-xl border bg-white text-slate-900 text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              [class.border-slate-300]="!(dateModel.invalid && (dateModel.touched || dateModel.dirty))"
-              [class.border-rose-400]="dateModel.invalid && (dateModel.touched || dateModel.dirty)"
-              [class.focus:border-indigo-500]="!(dateModel.invalid && (dateModel.touched || dateModel.dirty))"
+              class="w-full px-4 py-2.5 rounded-xl border bg-white text-slate-900 text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2"
+              [class.border-slate-300]="!isFieldInvalid(dateModel) && !isFieldValid(dateModel)"
+              [class.focus:border-indigo-500]="!isFieldInvalid(dateModel) && !isFieldValid(dateModel)"
+              [class.focus:ring-indigo-500/20]="!isFieldInvalid(dateModel) && !isFieldValid(dateModel)"
+              [class.border-emerald-400]="isFieldValid(dateModel)"
+              [class.focus:border-emerald-500]="isFieldValid(dateModel)"
+              [class.focus:ring-emerald-500/20]="isFieldValid(dateModel)"
+              [class.border-rose-400]="isFieldInvalid(dateModel)"
+              [class.bg-rose-50/20]="isFieldInvalid(dateModel)"
+              [class.focus:border-rose-500]="isFieldInvalid(dateModel)"
+              [class.focus:ring-rose-500/20]="isFieldInvalid(dateModel)"
             />
-            @if (dateModel.invalid && (dateModel.touched || dateModel.dirty)) {
+            @if (isFieldInvalid(dateModel)) {
               <div class="mt-1">
                 @if (dateModel.errors?.['required']) {
                   <p class="text-xs text-rose-600">La date de début est obligatoire.</p>
@@ -206,9 +267,14 @@
 
         <!-- Budget (Number, Obligatoire, supérieur à 0) -->
         <div>
-          <label for="budget" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-            Budget (TND) <span class="text-rose-500">*</span>
-          </label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="budget" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+              Budget (TND) <span class="text-rose-500">*</span>
+            </label>
+            @if (isFieldValid(budgetModel)) {
+              <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+            }
+          </div>
           <input
             type="number"
             id="budget"
@@ -218,12 +284,19 @@
             min="1"
             #budgetModel="ngModel"
             placeholder="Ex: 15000"
-            class="w-full px-4 py-2.5 rounded-xl border bg-white text-slate-900 text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            [class.border-slate-300]="!(budgetModel.invalid && (budgetModel.touched || budgetModel.dirty))"
-            [class.border-rose-400]="budgetModel.invalid && (budgetModel.touched || budgetModel.dirty)"
-            [class.focus:border-indigo-500]="!(budgetModel.invalid && (budgetModel.touched || budgetModel.dirty))"
+            class="w-full px-4 py-2.5 rounded-xl border bg-white text-slate-900 text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2"
+            [class.border-slate-300]="!isFieldInvalid(budgetModel) && !isFieldValid(budgetModel)"
+            [class.focus:border-indigo-500]="!isFieldInvalid(budgetModel) && !isFieldValid(budgetModel)"
+            [class.focus:ring-indigo-500/20]="!isFieldInvalid(budgetModel) && !isFieldValid(budgetModel)"
+            [class.border-emerald-400]="isFieldValid(budgetModel)"
+            [class.focus:border-emerald-500]="isFieldValid(budgetModel)"
+            [class.focus:ring-emerald-500/20]="isFieldValid(budgetModel)"
+            [class.border-rose-400]="isFieldInvalid(budgetModel)"
+            [class.bg-rose-50/20]="isFieldInvalid(budgetModel)"
+            [class.focus:border-rose-500]="isFieldInvalid(budgetModel)"
+            [class.focus:ring-rose-500/20]="isFieldInvalid(budgetModel)"
           />
-          @if (budgetModel.invalid && (budgetModel.touched || budgetModel.dirty)) {
+          @if (isFieldInvalid(budgetModel)) {
             <div class="mt-1 space-y-0.5">
               @if (budgetModel.errors?.['required']) {
                 <p class="text-xs text-rose-600">Le budget est obligatoire.</p>
@@ -240,18 +313,24 @@
       <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
         <button
           type="button"
+          [disabled]="isSaving()"
           (click)="onClose(projectForm)"
-          class="px-5 py-2.5 rounded-xl font-semibold text-sm text-slate-600 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+          class="px-5 py-2.5 rounded-xl font-semibold text-sm text-slate-600 hover:text-slate-800 hover:bg-slate-100 disabled:opacity-50 transition-colors cursor-pointer"
         >
           Annuler
         </button>
 
         <button
           type="submit"
-          [disabled]="projectForm.invalid"
-          class="px-6 py-2.5 rounded-xl font-semibold text-sm text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md shadow-indigo-600/20 cursor-pointer"
+          [disabled]="projectForm.invalid || isSaving()"
+          class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-semibold text-sm text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md shadow-indigo-600/20 cursor-pointer"
         >
-          {{ isEditMode() ? 'Modifier le projet' : 'Ajouter le projet' }}
+          @if (isSaving()) {
+            <span class="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
+            <span>Enregistrement...</span>
+          } @else {
+            <span>Enregistrer</span>
+          }
         </button>
       </div>
     </form>

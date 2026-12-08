@@ -1,0 +1,56 @@
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <a routerLink="/admin" class="text-xs font-semibold text-indigo-600 hover:underline">
+        ← Retour au tableau de bord
+      </a>
+      <h2 class="text-2xl font-bold text-slate-900 mt-1">Administration des projets</h2>
+    </div>
+    <a
+      routerLink="/projects/new"
+      class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors"
+    >
+      + Nouveau projet
+    </a>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-x-auto">
+    <table class="w-full text-left border-collapse text-sm">
+      <thead>
+        <tr class="border-b border-slate-200 bg-slate-50/80 text-xs uppercase tracking-wider text-slate-500">
+          <th class="py-3.5 px-5">ID</th>
+          <th class="py-3.5 px-5">Projet</th>
+          <th class="py-3.5 px-5">Statut</th>
+          <th class="py-3.5 px-5">Budget</th>
+          <th class="py-3.5 px-5">Tâches</th>
+          <th class="py-3.5 px-5 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        @for (p of projects(); track p.id) {
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-3.5 px-5 font-mono text-xs text-slate-500">#{{ p.id }}</td>
+            <td class="py-3.5 px-5 font-semibold text-slate-900">{{ p.name }}</td>
+            <td class="py-3.5 px-5">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                {{ p.status }}
+              </span>
+            </td>
+            <td class="py-3.5 px-5 font-semibold text-indigo-700">
+              {{ p.budget | currency:'TND':'symbol':'1.0-0' }}
+            </td>
+            <td class="py-3.5 px-5 text-slate-600">{{ p.tasks.length }}</td>
+            <td class="py-3.5 px-5 text-right space-x-3">
+              <a [routerLink]="['/projects', p.id]" class="text-xs font-semibold text-indigo-600 hover:underline">
+                Détails
+              </a>
+              <a [routerLink]="['/projects', p.id, 'edit']" class="text-xs font-semibold text-slate-600 hover:underline">
+                Modifier
+              </a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

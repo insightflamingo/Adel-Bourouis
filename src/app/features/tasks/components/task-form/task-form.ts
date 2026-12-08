@@ -4,6 +4,11 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { UserService } from '../../../../core/services/user.service';
 import { User } from '../../../projects/models/user.model';
 import { Task } from '../../../projects/models/task.model';
+import {
+  completedTaskRequiresDueDateValidator,
+  futureOrTodayDateValidator,
+  noWhitespaceValidator,
+} from '../../../../shared/validators/task.validators';
 
 @Component({
   selector: 'app-task-form',
@@ -17,6 +22,8 @@ export class TaskForm implements OnInit {
   private readonly userService = inject(UserService);
 
   readonly taskInput = input<Task | null>(null, { alias: 'task' });
+  readonly isSaving = input<boolean>(false);
+  readonly submitError = input<string | null>(null);
 
   readonly taskSubmit = output<Task>();
   readonly cancelEdit = output<void>();
@@ -28,14 +35,19 @@ export class TaskForm implements OnInit {
   readonly priorities: Array<Task['priority']> = ['Haute', 'Moyenne', 'Basse'];
   readonly statuses: Array<Task['status']> = ['En attente', 'En cours', 'Terminé'];
 
-  readonly taskForm: FormGroup = this.fb.group({
-    title: ['', [Validators.required, Validators.minLength(3)]],
-    description: ['', [Validators.maxLength(200)]],
-    priority: ['Moyenne' as Task['priority'], [Validators.required]],
-    status: ['En attente' as Task['status'], [Validators.required]],
-    dueDate: ['', [Validators.required]],
-    assigneeId: [null as number | null],
-  });
+  readonly taskForm: FormGroup = this.fb.group(
+    {
+      title: ['', [Validators.required, Validators.minLength(3), noWhitespaceValidator()]],
+      description: ['', [Validators.maxLength(200)]],
+      priority: ['Moyenne' as Task['priority'], [Validators.required]],
+      status: ['En attente' as Task['status'], [Validators.required]],
+      dueDate: ['', [Validators.required, futureOrTodayDateValidator()]],
+      assigneeId: [null as number | null],
+    },
+    {
+      validators: [completedTaskRequiresDueDateValidator()],
+    }
+  );
 
   constructor() {
     effect(() => {
@@ -78,21 +90,33 @@ export class TaskForm implements OnInit {
     return !!(control && control.invalid && control.touched);
   }
 
+  isValid(controlName: string): boolean {
+    const control = this.taskForm.get(controlName);
+    return !!(control && control.valid && (control.touched || control.dirty));
+  }
+
   hasError(controlName: string, errorKey: string): boolean {
     const control = this.taskForm.get(controlName);
     return !!(control && control.hasError(errorKey) && control.touched);
   }
 
+  hasGroupError(errorKey: string): boolean {
+    const statusTouched = this.taskForm.get('status')?.touched;
+    const dueDateTouched = this.taskForm.get('dueDate')?.touched;
+    return !!(
+      this.taskForm.hasError(errorKey) &&
+      (statusTouched || dueDateTouched || this.taskForm.touched)
+    );
+  }
+
   onSubmit(): void {
-    if (this.taskForm.invalid) {
+    if (this.taskForm.invalid || this.isSaving()) {
       this.taskForm.markAllAsTouched();
-      console.warn('Le formulaire contient des erreurs, soumission interrompue.');
+      console.warn('Le formulaire contient des erreurs ou est en cours de sauvegarde.');
       return;
     }
 
     const rawValue = this.taskForm.getRawValue();
-
-    console.log('Données récupérées avec getRawValue() :', rawValue);
 
     const submittedTask: Task = {
       id: this.taskInput()?.id ?? Date.now(),
@@ -107,13 +131,8 @@ export class TaskForm implements OnInit {
           : undefined,
     };
 
-    console.log('Tâche soumise et émise au parent :', submittedTask);
-
     // 6. Transmettre les données au composant parent via output()
     this.taskSubmit.emit(submittedTask);
-
-    // 5. Réinitialiser le formulaire après une soumission réussie
-    this.resetFormDefaults();
   }
 
   onCancel(): void {

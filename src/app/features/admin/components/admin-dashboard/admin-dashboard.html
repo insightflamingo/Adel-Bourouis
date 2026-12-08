@@ -1,0 +1,51 @@
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2">
+        Espace Administration (Lazy-loaded)
+      </span>
+      <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Tableau de bord d'administration</h2>
+      <p class="text-sm text-slate-500 mt-1">Supervisez les projets et les membres de la plateforme TaskFlow</p>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <a
+        routerLink="/admin/projects"
+        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-xs"
+      >
+        Gérer les projets
+      </a>
+      <a
+        routerLink="/admin/users"
+        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors"
+      >
+        Gérer les utilisateurs
+      </a>
+    </div>
+  </div>
+
+  <!-- Statistiques globales -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+    <div class="p-6 bg-white rounded-2xl border border-slate-200/90 shadow-xs">
+      <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Projets</span>
+      <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ projects().length }}</p>
+      <a routerLink="/admin/projects" class="inline-block mt-3 text-xs font-semibold text-indigo-600 hover:underline">
+        Administration des projets →
+      </a>
+    </div>
+
+    <div class="p-6 bg-white rounded-2xl border border-slate-200/90 shadow-xs">
+      <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tâches totales</span>
+      <p class="text-3xl font-extrabold text-indigo-600 mt-2">{{ totalTasks() }}</p>
+      <p class="text-xs text-slate-500 mt-3">Réparties sur l'ensemble des projets</p>
+    </div>
+
+    <div class="p-6 bg-white rounded-2xl border border-slate-200/90 shadow-xs">
+      <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Utilisateurs actifs</span>
+      <p class="text-3xl font-extrabold text-emerald-600 mt-2">{{ activeUsersCount() }} / {{ users().length }}</p>
+      <a routerLink="/admin/users" class="inline-block mt-3 text-xs font-semibold text-indigo-600 hover:underline">
+        Administration des utilisateurs →
+      </a>
+    </div>
+  </div>
+</div>

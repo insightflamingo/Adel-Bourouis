@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { DatePipe, NgClass, NgStyle } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Task } from '../../models/task.model';
 import { TruncatePipe } from '../../../../shared/pipes/truncate.pipe';
 import { DeadlinePipe } from '../../../../shared/pipes/deadline.pipe';
@@ -14,6 +15,7 @@ import { TooltipDirective } from '../../../../shared/directives/tooltip.directiv
     DatePipe,
     NgClass,
     NgStyle,
+    RouterLink,
     TruncatePipe,
     DeadlinePipe,
     HighlightDirective,
@@ -25,16 +27,12 @@ import { TooltipDirective } from '../../../../shared/directives/tooltip.directiv
 })
 export class TaskItem {
   readonly task = input.required<Task>();
+  readonly projectId = input<number>();
   readonly showAssignee = input<boolean>(true);
   readonly assigneeName = input<string>();
 
   readonly taskStatusChange = output<Task['status']>();
   readonly taskDelete = output<number>();
-  readonly taskEdit = output<Task>();
-
-  editTask(): void {
-    this.taskEdit.emit(this.task());
-  }
 
   deleteTask(): void {
     this.taskDelete.emit(this.task().id);

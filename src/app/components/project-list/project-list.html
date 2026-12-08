@@ -26,36 +26,23 @@
         <input
           type="text"
           placeholder="Rechercher un projet..."
-          [(ngModel)]="searchQuery"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="onSearchChange($event)"
           class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm shadow-xs transition-all"
         />
       </div>
 
-      <!-- Bouton Formulaire Projet (Template-driven) -->
-      <button
-        type="button"
-        (click)="openNewProjectModal()"
-        title="Ouvrir le formulaire Template-driven de projet"
+      <!-- Lien vers /projects/new -->
+      <a
+        routerLink="/projects/new"
+        title="Créer un nouveau projet"
         class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 transition-colors shadow-xs cursor-pointer whitespace-nowrap"
       >
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
         <span>Nouveau Projet</span>
-      </button>
-
-      <!-- Bouton Formulaire Tâche (Reactive Form) -->
-      <button
-        type="button"
-        (click)="openNewTaskModal()"
-        title="Ouvrir le formulaire Reactive Form de tâche"
-        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-        </svg>
-        <span>Nouvelle Tâche</span>
-      </button>
+      </a>
     </div>
   </div>
 
@@ -88,8 +75,6 @@
         [project]="project"
         [users]="users()"
         (projectSelected)="onProjectSelected($event)"
-        (projectEdit)="openEditProjectModal($event)"
-        (taskEdit)="openEditTaskModal($event)"
         (taskStatusChange)="onTaskStatusChange($event)"
         (taskDelete)="onTaskDelete($event)"
       />
@@ -105,44 +90,4 @@
       </div>
     }
   </div>
-
-  <!-- MODALE 1 : Boîte de dialogue centrée ProjectForm (Template-driven Form) -->
-  @if (isProjectFormModalOpen()) {
-    <div class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 sm:p-6">
-      <!-- Backdrop avec flou élégant -->
-      <div
-        class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"
-        (click)="closeProjectFormModal()"
-      ></div>
-
-      <!-- Dialogue centré moderne -->
-      <div class="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl shadow-slate-950/25 border border-slate-100 overflow-hidden z-10 my-auto">
-        <app-project-form
-          [project]="selectedProjectForEdit()"
-          (projectSubmit)="onProjectSaved($event)"
-          (cancelEdit)="closeProjectFormModal()"
-        />
-      </div>
-    </div>
-  }
-
-  <!-- MODALE 2 : Boîte de dialogue centrée TaskForm (Reactive Form) -->
-  @if (isTaskFormModalOpen()) {
-    <div class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 sm:p-6">
-      <!-- Backdrop avec flou élégant -->
-      <div
-        class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"
-        (click)="closeTaskFormModal()"
-      ></div>
-
-      <!-- Dialogue centré moderne -->
-      <div class="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl shadow-slate-950/25 border border-slate-100 overflow-hidden z-10 my-auto">
-        <app-task-form
-          [task]="selectedTaskForEdit()"
-          (taskSubmit)="onTaskSaved($event)"
-          (cancelEdit)="closeTaskFormModal()"
-        />
-      </div>
-    </div>
-  }
 </div>

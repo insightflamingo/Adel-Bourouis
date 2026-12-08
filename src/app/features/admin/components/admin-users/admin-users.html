@@ -1,0 +1,53 @@
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+  <div>
+    <a routerLink="/admin" class="text-xs font-semibold text-indigo-600 hover:underline">
+      ← Retour au tableau de bord
+    </a>
+    <h2 class="text-2xl font-bold text-slate-900 mt-1">Administration des utilisateurs</h2>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-x-auto">
+    <table class="w-full text-left border-collapse text-sm">
+      <thead>
+        <tr class="border-b border-slate-200 bg-slate-50/80 text-xs uppercase tracking-wider text-slate-500">
+          <th class="py-3.5 px-5">ID</th>
+          <th class="py-3.5 px-5">Nom</th>
+          <th class="py-3.5 px-5">Email</th>
+          <th class="py-3.5 px-5">Rôle</th>
+          <th class="py-3.5 px-5">Statut</th>
+          <th class="py-3.5 px-5 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        @for (u of users(); track u.id) {
+          <tr class="hover:bg-slate-50/70 transition-colors">
+            <td class="py-3.5 px-5 font-mono text-xs text-slate-500">#{{ u.id }}</td>
+            <td class="py-3.5 px-5 font-semibold text-slate-900">{{ u.name }}</td>
+            <td class="py-3.5 px-5 text-slate-600">{{ u.email }}</td>
+            <td class="py-3.5 px-5">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700">
+                {{ u.role }}
+              </span>
+            </td>
+            <td class="py-3.5 px-5">
+              <span
+                class="px-2.5 py-1 rounded-full text-xs font-semibold"
+                [class.bg-emerald-50]="u.active"
+                [class.text-emerald-700]="u.active"
+                [class.bg-slate-100]="!u.active"
+                [class.text-slate-600]="!u.active"
+              >
+                {{ u.active ? 'Actif' : 'Inactif' }}
+              </span>
+            </td>
+            <td class="py-3.5 px-5 text-right">
+              <a [routerLink]="['/users', u.id]" class="text-xs font-semibold text-indigo-600 hover:underline">
+                Voir profil
+              </a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

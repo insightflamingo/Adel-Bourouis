@@ -3,8 +3,8 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
       <!-- Logo et titre -->
-      <div class="flex items-center gap-4 min-w-0">
-        <div class="h-11 w-11 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm shrink-0">
+      <a routerLink="/projects" class="flex items-center gap-4 min-w-0 group">
+        <div class="h-11 w-11 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm shrink-0 group-hover:bg-indigo-700 transition-colors">
           TF
         </div>
         <div class="min-w-0">
@@ -13,23 +13,68 @@
           </h1>
           <p class="text-xs text-slate-500 font-medium truncate">Gestion collaborative des projets & équipes</p>
         </div>
-      </div>
+      </a>
 
-      <!-- Actions d'en-tête -->
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <!-- Compteur de favoris -->
-        <div
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all select-none"
-          [class.bg-amber-50]="favoritesService.count() > 0"
-          [class.border-amber-200]="favoritesService.count() > 0"
-          [class.text-amber-800]="favoritesService.count() > 0"
-          [class.bg-slate-50]="favoritesService.count() === 0"
-          [class.border-slate-200]="favoritesService.count() === 0"
-          [class.text-slate-500]="favoritesService.count() === 0"
+      <!-- Navigation & Actions d'en-tête -->
+      <nav class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Lien Projets (exact: true pour ne pas rester actif sur /projects/new) -->
+        <a
+          routerLink="/projects"
+          routerLinkActive="bg-indigo-50 text-indigo-700 border-indigo-200 shadow-2xs"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition-all"
+        >
+          <span>Projets</span>
+        </a>
+
+        <!-- Lien Utilisateurs -->
+        <a
+          routerLink="/users"
+          routerLinkActive="bg-indigo-50 text-indigo-700 border-indigo-200 shadow-2xs"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition-all"
+        >
+          <span>Utilisateurs</span>
+        </a>
+
+        <!-- Lien Favoris avec compteur -->
+        <a
+          routerLink="/favorites"
+          routerLinkActive="bg-amber-50 text-amber-800 border-amber-200 shadow-2xs"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-slate-50 text-slate-600 hover:border-amber-200 hover:text-amber-800 transition-all select-none"
         >
           <span class="text-sm leading-none" [class.text-amber-500]="favoritesService.count() > 0">★</span>
           <span>Favoris ({{ favoritesService.count() }})</span>
-        </div>
+        </a>
+
+        <!-- Lien Admin (Lazy-loaded) -->
+        <a
+          routerLink="/admin"
+          routerLinkActive="bg-indigo-50 text-indigo-700 border-indigo-200 shadow-2xs"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition-all"
+        >
+          <span>Admin</span>
+        </a>
+
+        <!-- Bouton AuthService : basculer le rôle Admin -->
+        <button
+          type="button"
+          (click)="authService.toggleAdmin()"
+          title="Basculer le statut administrateur (AuthService)"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer select-none"
+          [class.bg-emerald-50]="authService.isAdmin()"
+          [class.border-emerald-200]="authService.isAdmin()"
+          [class.text-emerald-700]="authService.isAdmin()"
+          [class.bg-slate-100]="!authService.isAdmin()"
+          [class.border-slate-200]="!authService.isAdmin()"
+          [class.text-slate-600]="!authService.isAdmin()"
+        >
+          <span
+            class="h-2 w-2 rounded-full"
+            [class.bg-emerald-500]="authService.isAdmin()"
+            [class.bg-slate-400]="!authService.isAdmin()"
+          ></span>
+          <span>{{ authService.isAdmin() ? 'Mode Admin' : 'Mode Utilisateur' }}</span>
+        </button>
 
         <!-- Bouton Barre latérale : Projets récents -->
         <button
@@ -46,19 +91,13 @@
             {{ recentProjectsService.count() }}
           </span>
         </button>
-
-        <app-view-toggle [(activeView)]="currentView" />
-      </div>
+      </nav>
     </div>
   </header>
 
   <!-- Contenu principal -->
   <main class="py-8">
-    @if (currentView() === 'task') {
-      <app-project-list />
-    } @else {
-      <app-user-list />
-    }
+    <router-outlet />
   </main>
 
   <!-- Barre latérale : Derniers projets consultés (RecentProjectsService) -->

@@ -19,7 +19,6 @@ export class TaskList {
 
   readonly taskStatusChange = output<{ taskId: number; newStatus: TaskModel['status']; projectId?: number }>();
   readonly taskDelete = output<{ taskId: number; projectId?: number }>();
-  readonly taskEdit = output<{ task: TaskModel; projectId?: number }>();
 
   readonly statusFilter = signal<TaskFilter>('Toutes');
 
@@ -42,10 +41,6 @@ export class TaskList {
 
   setFilter(filter: TaskFilter): void {
     this.statusFilter.set(filter);
-  }
-
-  onTaskEdit(task: TaskModel): void {
-    this.taskEdit.emit({ task, projectId: this.projectId() });
   }
 
   getAssigneeName(assigneeId?: number): string | undefined {

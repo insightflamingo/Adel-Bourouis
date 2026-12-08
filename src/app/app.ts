@@ -1,23 +1,22 @@
 import { Component, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
-import { ProjectList } from './components/project-list/project-list';
-import { UserList } from './components/user-list/user-list';
-import { ViewToggle, ViewMode } from './components/view-toggle/view-toggle';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FavoritesService } from './core/services/favorites.service';
 import { RecentProjectsService } from './core/services/recent-projects.service';
 import { NotificationService } from './core/services/notification.service';
+import { AuthService } from './core/services/auth.service';
 
 @Component({
   selector: 'app-root',
-  imports: [ProjectList, UserList, ViewToggle, CurrencyPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CurrencyPipe],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class App {
   readonly favoritesService = inject(FavoritesService);
   readonly recentProjectsService = inject(RecentProjectsService);
   readonly notificationService = inject(NotificationService);
+  readonly authService = inject(AuthService);
 
   protected readonly title = signal('TaskFlow');
-  protected readonly currentView = signal<ViewMode>('task');
 }

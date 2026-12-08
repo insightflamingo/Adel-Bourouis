@@ -14,7 +14,12 @@
         </div>
         <div>
           <h3 class="text-base font-bold text-slate-900 leading-snug">
-            {{ user().name | titlecase }}
+            <a
+              [routerLink]="['/users', user().id]"
+              class="hover:text-indigo-600 transition-colors hover:underline"
+            >
+              {{ user().name | titlecase }}
+            </a>
           </h3>
           <p class="text-xs text-slate-500 font-medium mt-0.5">
             {{ user().email | lowercase }}

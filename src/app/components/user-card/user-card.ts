@@ -7,12 +7,13 @@ import { EmptyState } from '../empty-state/empty-state';
 import { Project as ProjectService } from '../../core/services/project.service';
 
 import { LowerCasePipe, NgClass, NgStyle, TitleCasePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { InitialsPipe } from '../../shared/pipes/initials.pipe';
 import { HighlightDirective } from '../../shared/directives/highlight.directive';
 
 @Component({
   selector: 'app-user-card',
-  imports: [UserProjectGroup, EmptyState, TitleCasePipe, LowerCasePipe, InitialsPipe, NgClass, NgStyle, HighlightDirective],
+  imports: [UserProjectGroup, EmptyState, RouterLink, TitleCasePipe, LowerCasePipe, InitialsPipe, NgClass, NgStyle, HighlightDirective],
   templateUrl: './user-card.html',
   styleUrl: './user-card.css',
 })

@@ -40,22 +40,43 @@
   <!-- Corps défilable du formulaire -->
   <div class="overflow-y-auto px-6 py-6 sm:px-8">
     <form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="space-y-5" novalidate>
+      <p class="text-xs text-slate-500">
+        Les champs marqués d'un <span class="text-rose-500 font-bold">*</span> sont obligatoires.
+      </p>
+
+      @if (submitError(); as err) {
+        <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2.5 text-xs font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>{{ err }}</span>
+        </div>
+      }
+
       <!-- Titre (Text - Obligatoire, min 3 caractères) -->
       <div>
-        <label for="title" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-          Titre de la tâche <span class="text-rose-500">*</span>
-        </label>
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="title" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+            Titre de la tâche <span class="text-rose-500">*</span>
+          </label>
+          @if (isValid('title')) {
+            <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+          }
+        </div>
         <input
           type="text"
           id="title"
           formControlName="title"
           placeholder="Ex: Conception de la base de données"
           class="w-full px-4 py-2.5 rounded-xl border text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2"
-          [class.border-slate-300]="!isInvalid('title')"
+          [class.border-slate-300]="!isInvalid('title') && !isValid('title')"
           [class.bg-white]="!isInvalid('title')"
           [class.text-slate-900]="!isInvalid('title')"
-          [class.focus:border-indigo-500]="!isInvalid('title')"
-          [class.focus:ring-indigo-500/20]="!isInvalid('title')"
+          [class.focus:border-indigo-500]="!isInvalid('title') && !isValid('title')"
+          [class.focus:ring-indigo-500/20]="!isInvalid('title') && !isValid('title')"
+          [class.border-emerald-400]="isValid('title')"
+          [class.focus:border-emerald-500]="isValid('title')"
+          [class.focus:ring-emerald-500/20]="isValid('title')"
           [class.border-rose-400]="isInvalid('title')"
           [class.bg-rose-50/20]="isInvalid('title')"
           [class.text-rose-900]="isInvalid('title')"
@@ -69,6 +90,9 @@
             }
             @if (hasError('title', 'minlength')) {
               <p class="text-xs text-rose-600">Le titre doit comporter au moins 3 caractères.</p>
+            }
+            @if (hasError('title', 'whitespaceOnly')) {
+              <p class="text-xs text-rose-600">Le titre ne peut pas contenir uniquement des espaces.</p>
             }
           </div>
         }
@@ -119,18 +143,26 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <!-- Priorité (Select - Obligatoire) -->
         <div>
-          <label for="priority" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-            Priorité <span class="text-rose-500">*</span>
-          </label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="priority" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+              Priorité <span class="text-rose-500">*</span>
+            </label>
+            @if (isValid('priority')) {
+              <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+            }
+          </div>
           <select
             id="priority"
             formControlName="priority"
             class="w-full px-4 py-2.5 rounded-xl border text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2"
-            [class.border-slate-300]="!isInvalid('priority')"
+            [class.border-slate-300]="!isInvalid('priority') && !isValid('priority')"
             [class.bg-white]="!isInvalid('priority')"
             [class.text-slate-900]="!isInvalid('priority')"
-            [class.focus:border-indigo-500]="!isInvalid('priority')"
-            [class.focus:ring-indigo-500/20]="!isInvalid('priority')"
+            [class.focus:border-indigo-500]="!isInvalid('priority') && !isValid('priority')"
+            [class.focus:ring-indigo-500/20]="!isInvalid('priority') && !isValid('priority')"
+            [class.border-emerald-400]="isValid('priority')"
+            [class.focus:border-emerald-500]="isValid('priority')"
+            [class.focus:ring-emerald-500/20]="isValid('priority')"
             [class.border-rose-400]="isInvalid('priority')"
             [class.bg-rose-50/20]="isInvalid('priority')"
             [class.text-rose-900]="isInvalid('priority')"
@@ -152,18 +184,26 @@
 
         <!-- Statut (Select - Obligatoire) -->
         <div>
-          <label for="status" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-            Statut <span class="text-rose-500">*</span>
-          </label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="status" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+              Statut <span class="text-rose-500">*</span>
+            </label>
+            @if (isValid('status')) {
+              <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+            }
+          </div>
           <select
             id="status"
             formControlName="status"
             class="w-full px-4 py-2.5 rounded-xl border text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2"
-            [class.border-slate-300]="!isInvalid('status')"
+            [class.border-slate-300]="!isInvalid('status') && !isValid('status')"
             [class.bg-white]="!isInvalid('status')"
             [class.text-slate-900]="!isInvalid('status')"
-            [class.focus:border-indigo-500]="!isInvalid('status')"
-            [class.focus:ring-indigo-500/20]="!isInvalid('status')"
+            [class.focus:border-indigo-500]="!isInvalid('status') && !isValid('status')"
+            [class.focus:ring-indigo-500/20]="!isInvalid('status') && !isValid('status')"
+            [class.border-emerald-400]="isValid('status')"
+            [class.focus:border-emerald-500]="isValid('status')"
+            [class.focus:ring-emerald-500/20]="isValid('status')"
             [class.border-rose-400]="isInvalid('status')"
             [class.bg-rose-50/20]="isInvalid('status')"
             [class.text-rose-900]="isInvalid('status')"
@@ -188,19 +228,27 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <!-- Date d'échéance (Date - Obligatoire) -->
         <div>
-          <label for="dueDate" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-            Date d'échéance <span class="text-rose-500">*</span>
-          </label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="dueDate" class="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+              Date d'échéance <span class="text-rose-500">*</span>
+            </label>
+            @if (isValid('dueDate')) {
+              <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+            }
+          </div>
           <input
             type="date"
             id="dueDate"
             formControlName="dueDate"
             class="w-full px-4 py-2.5 rounded-xl border text-sm shadow-2xs transition-colors focus:outline-none focus:ring-2"
-            [class.border-slate-300]="!isInvalid('dueDate')"
+            [class.border-slate-300]="!isInvalid('dueDate') && !isValid('dueDate')"
             [class.bg-white]="!isInvalid('dueDate')"
             [class.text-slate-900]="!isInvalid('dueDate')"
-            [class.focus:border-indigo-500]="!isInvalid('dueDate')"
-            [class.focus:ring-indigo-500/20]="!isInvalid('dueDate')"
+            [class.focus:border-indigo-500]="!isInvalid('dueDate') && !isValid('dueDate')"
+            [class.focus:ring-indigo-500/20]="!isInvalid('dueDate') && !isValid('dueDate')"
+            [class.border-emerald-400]="isValid('dueDate')"
+            [class.focus:border-emerald-500]="isValid('dueDate')"
+            [class.focus:ring-emerald-500/20]="isValid('dueDate')"
             [class.border-rose-400]="isInvalid('dueDate')"
             [class.bg-rose-50/20]="isInvalid('dueDate')"
             [class.text-rose-900]="isInvalid('dueDate')"
@@ -208,9 +256,12 @@
             [class.focus:ring-rose-500/20]="isInvalid('dueDate')"
           />
           @if (isInvalid('dueDate')) {
-            <div class="mt-1">
+            <div class="mt-1 space-y-0.5">
               @if (hasError('dueDate', 'required')) {
                 <p class="text-xs text-rose-600">La date d'échéance est obligatoire.</p>
+              }
+              @if (hasError('dueDate', 'pastDate')) {
+                <p class="text-xs text-rose-600">La date d'échéance doit être supérieure ou égale à aujourd'hui.</p>
               }
             </div>
           }
@@ -236,22 +287,38 @@
         </div>
       </div>
 
+      <!-- Erreur de validation de groupe (cohérence statut / date d'échéance) -->
+      @if (hasGroupError('dueDateRequiredWhenCompleted')) {
+        <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2.5 text-xs font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Une tâche avec le statut « Terminé » doit obligatoirement avoir une date d'échéance renseignée.</span>
+        </div>
+      }
+
       <!-- Barre d'actions du pied de modale -->
       <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
         <button
           type="button"
+          [disabled]="isSaving()"
           (click)="onCancel()"
-          class="px-5 py-2.5 rounded-xl font-semibold text-sm text-slate-600 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+          class="px-5 py-2.5 rounded-xl font-semibold text-sm text-slate-600 hover:text-slate-800 hover:bg-slate-100 disabled:opacity-50 transition-colors cursor-pointer"
         >
           Annuler
         </button>
 
         <button
           type="submit"
-          [disabled]="taskForm.invalid"
-          class="px-6 py-2.5 rounded-xl font-semibold text-sm text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md shadow-indigo-600/20 cursor-pointer"
+          [disabled]="taskForm.invalid || isSaving()"
+          class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-semibold text-sm text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md shadow-indigo-600/20 cursor-pointer"
         >
-          {{ isEditMode() ? 'Modifier la tâche' : 'Ajouter la tâche' }}
+          @if (isSaving()) {
+            <span class="h-4 w-4 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
+            <span>Enregistrement...</span>
+          } @else {
+            <span>Enregistrer</span>
+          }
         </button>
       </div>
     </form>

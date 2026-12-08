@@ -1,7 +1,8 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Project as ProjectModel } from "../../features/projects/models/project.model";
-import { Task as TaskModel } from "../../features/projects/models/task.model";
+import { RouterLink } from '@angular/router';
+import { Project as ProjectModel } from '../../features/projects/models/project.model';
+import { Task as TaskModel } from '../../features/projects/models/task.model';
 import { User } from '../../features/projects/models/user.model';
 import { TaskList } from '../task-list/task-list';
 import { HighlightDirective } from '../../shared/directives/highlight.directive';
@@ -10,7 +11,7 @@ import { RecentProjectsService } from '../../core/services/recent-projects.servi
 import { NotificationService } from '../../core/services/notification.service';
 
 @Component({
-  imports: [CommonModule, TaskList, HighlightDirective],
+  imports: [CommonModule, RouterLink, TaskList, HighlightDirective],
   selector: 'app-project-card',
   styleUrl: './project-card.css',
   templateUrl: './project-card.html',
@@ -23,19 +24,9 @@ export class ProjectCard {
   readonly project = input.required<ProjectModel>();
   readonly users = input<User[]>([]);
   projectSelected = output<ProjectModel>();
-  readonly projectEdit = output<ProjectModel>();
 
   readonly taskStatusChange = output<{ projectId: number; taskId: number; newStatus: TaskModel['status'] }>();
   readonly taskDelete = output<{ projectId: number; taskId: number }>();
-  readonly taskEdit = output<{ task: TaskModel; projectId: number }>();
-
-  onEditProject(): void {
-    this.projectEdit.emit(this.project());
-  }
-
-  onTaskEdit(event: { task: TaskModel; projectId?: number }): void {
-    this.taskEdit.emit({ task: event.task, projectId: this.project().id });
-  }
 
   toggleFavorite(): void {
     const isFavBefore = this.favoritesService.isFavorite(this.project().id);
@@ -89,8 +80,6 @@ export class ProjectCard {
     for (const task of this.project().tasks) {
       if (counts[task.priority] !== undefined) {
         counts[task.priority]++;
-      } else {
-        counts[task.priority] = 1;
       }
     }
     return counts;
@@ -98,19 +87,14 @@ export class ProjectCard {
 
   get barColor(): string {
     const rate = this.completionRate();
-    if (rate === null || rate < 0.34) {
-      return '#ef4444'; // rouge sous 34 %
-    } else if (rate <= 0.66) {
-      return '#f59e0b'; // orange jusqu'à 66 %
-    } else {
-      return '#22c55e'; // vert au-delà
-    }
+    if (rate === null || rate === 0) return '#94a3b8';
+    if (rate < 0.5) return '#f59e0b';
+    if (rate < 1) return '#0ea5e9';
+    return '#10b981';
   }
 
   selectProject(): void {
     this.recentProjectsService.addProject(this.project());
-    this.recentProjectsService.openSidebar();
-    this.notificationService.show(`Ouverture du projet « ${this.project().name} »`, 'info');
     this.projectSelected.emit(this.project());
   }
 }

@@ -1,0 +1,53 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-3">
+        <span>Projets Favoris</span>
+        <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+          ★ {{ favoriteProjects().length }}
+        </span>
+      </h2>
+      <p class="text-sm text-slate-500 mt-1">Retrouvez rapidement les projets que vous avez ajoutés en favoris</p>
+    </div>
+
+    <a
+      routerLink="/projects"
+      class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors self-start"
+    >
+      <span>Voir tous les projets</span>
+    </a>
+  </div>
+
+  @if (projectService.loading()) {
+    <div class="py-12 flex flex-col items-center justify-center text-slate-500">
+      <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-indigo-600 border-t-transparent mb-3"></div>
+      <p class="text-sm font-medium">Chargement de vos projets favoris...</p>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (project of favoriteProjects(); track project.id) {
+        <app-project-card
+          [project]="project"
+          [users]="users()"
+          (projectSelected)="onProjectSelected($event)"
+        />
+      } @empty {
+        <div class="col-span-full py-16 text-center bg-white rounded-2xl border border-dashed border-slate-300 p-8">
+          <div class="h-12 w-12 mx-auto rounded-full bg-amber-50 flex items-center justify-center text-amber-400 mb-3 text-xl">
+            ☆
+          </div>
+          <p class="text-base font-semibold text-slate-700">Aucun projet en favori</p>
+          <p class="text-sm text-slate-500 mt-1">
+            Cliquez sur l'étoile d'un projet pour l'ajouter à vos favoris.
+          </p>
+          <a
+            routerLink="/projects"
+            class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-xs"
+          >
+            Parcourir les projets
+          </a>
+        </div>
+      }
+    </div>
+  }
+</div>

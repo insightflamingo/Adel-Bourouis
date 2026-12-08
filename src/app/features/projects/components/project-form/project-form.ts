@@ -1,6 +1,6 @@
-import { Component, computed, effect, input, output } from '@angular/core';
+import { Component, computed, effect, input, output, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, NgForm } from '@angular/forms';
+import { FormsModule, NgForm, NgModel } from '@angular/forms';
 import { Project } from '../../models/project.model';
 
 export type ProjectFormData = {
@@ -22,11 +22,24 @@ export type ProjectFormData = {
 })
 export class ProjectForm {
   readonly projectInput = input<Project | null>(null, { alias: 'project' });
+  readonly isSaving = input<boolean>(false);
+  readonly submitError = input<string | null>(null);
 
   readonly projectSubmit = output<Project>();
   readonly cancelEdit = output<void>();
 
   readonly isEditMode = computed<boolean>(() => !!this.projectInput());
+
+  private readonly formRef = viewChild<NgForm>('projectForm');
+  private submitted = false;
+
+  hasUnsavedChanges(): boolean {
+    return !!(this.formRef()?.dirty && !this.submitted);
+  }
+
+  markSubmitted(): void {
+    this.submitted = true;
+  }
 
   formData: ProjectFormData = {
     name: '',
@@ -73,17 +86,19 @@ export class ProjectForm {
     };
   }
 
+  isFieldInvalid(model: NgModel): boolean {
+    return !!(model.invalid && (model.touched || model.dirty));
+  }
+
+  isFieldValid(model: NgModel): boolean {
+    return !!(model.valid && (model.touched || model.dirty));
+  }
+
   onSubmit(form: NgForm): void {
-    if (!form.valid) {
-      console.warn('Le formulaire est invalide, soumission interrompue.');
+    if (!form.valid || this.isSaving()) {
+      console.warn('Le formulaire est invalide ou en cours de sauvegarde.');
       return;
     }
-
-    console.log('Données saisies :', this.formData);
-    console.log('État des groupes ngModelGroup :', {
-      generalInfoValid: form.controls['generalInfo']?.valid,
-      financialInfoValid: form.controls['financialInfo']?.valid,
-    });
 
     const submittedProject: Project = {
       id: this.formData.id ?? Date.now(),
@@ -96,9 +111,6 @@ export class ProjectForm {
     };
 
     this.projectSubmit.emit(submittedProject);
-
-    form.resetForm();
-    this.resetFormData();
   }
 
   onReset(form: NgForm): void {

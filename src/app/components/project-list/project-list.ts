@@ -1,5 +1,6 @@
-import { Component, computed, HostListener, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Project as ProjectService } from '../../core/services/project.service';
 import { UserService } from '../../core/services/user.service';
 import { Project as ProjectModel } from '../../features/projects/models/project.model';
@@ -8,11 +9,9 @@ import { User } from '../../features/projects/models/user.model';
 import { ProjectCard } from '../project-card/project-card';
 import { RecentProjectsService } from '../../core/services/recent-projects.service';
 import { NotificationService } from '../../core/services/notification.service';
-import { ProjectForm } from '../../features/projects/components/project-form/project-form';
-import { TaskForm } from '../../features/tasks/components/task-form/task-form';
 
 @Component({
-  imports: [ProjectCard, FormsModule, ProjectForm, TaskForm],
+  imports: [ProjectCard, FormsModule, RouterLink],
   selector: 'app-project-list',
   styleUrl: './project-list.css',
   templateUrl: './project-list.html',
@@ -22,30 +21,38 @@ export class ProjectList {
   protected readonly userService = inject(UserService);
   private readonly recentProjectsService = inject(RecentProjectsService);
   private readonly notificationService = inject(NotificationService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   protected readonly projects = signal<ProjectModel[]>([]);
   readonly users = signal<User[]>([]);
 
-  // Contrôle des fenêtres modales pour les formulaires
-  readonly isProjectFormModalOpen = signal<boolean>(false);
-  readonly isTaskFormModalOpen = signal<boolean>(false);
-  readonly selectedProjectForEdit = signal<ProjectModel | null>(null);
-  readonly selectedTaskForEdit = signal<TaskModel | null>(null);
-  readonly selectedProjectIdForTask = signal<number | null>(null);
+  readonly searchQuery = signal(this.route.snapshot.queryParamMap.get('q') ?? '');
 
   constructor() {
-    console.log(`[ProjectList] ProjectService id : ${this.projectService.id}`);
-
-    this.projectService.getProjects().subscribe(projects => {
+    this.projectService.getProjects().subscribe((projects) => {
       this.projects.set(projects);
     });
 
-    this.userService.getUsers().subscribe(users => {
+    this.userService.getUsers().subscribe((users) => {
       this.users.set(users);
+    });
+
+    this.route.queryParamMap.subscribe((params) => {
+      this.searchQuery.set(params.get('q') ?? '');
     });
   }
 
-  readonly searchQuery = signal('');
+  onSearchChange(value: string): void {
+    this.searchQuery.set(value);
+    const trimmed = value.trim();
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { q: trimmed || null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
 
   readonly filteredProjects = computed<ProjectModel[]>(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -59,95 +66,8 @@ export class ProjectList {
     );
   });
 
-  @HostListener('window:keydown.escape')
-  onEscapeKey(): void {
-    if (this.isProjectFormModalOpen()) {
-      this.closeProjectFormModal();
-    }
-    if (this.isTaskFormModalOpen()) {
-      this.closeTaskFormModal();
-    }
-  }
-
   onProjectSelected(project: ProjectModel): void {
     this.recentProjectsService.addProject(project);
-    this.recentProjectsService.openSidebar();
-  }
-
-  openNewProjectModal(): void {
-    this.selectedProjectForEdit.set(null);
-    this.isProjectFormModalOpen.set(true);
-  }
-
-  openEditProjectModal(project: ProjectModel): void {
-    this.selectedProjectForEdit.set(project);
-    this.isProjectFormModalOpen.set(true);
-  }
-
-  closeProjectFormModal(): void {
-    this.isProjectFormModalOpen.set(false);
-    this.selectedProjectForEdit.set(null);
-  }
-
-  onProjectSaved(savedProject: ProjectModel): void {
-    this.projects.update((current) => {
-      const exists = current.some((p) => p.id === savedProject.id);
-      if (exists) {
-        return current.map((p) => (p.id === savedProject.id ? savedProject : p));
-      } else {
-        return [savedProject, ...current];
-      }
-    });
-    this.notificationService.show(`Projet « ${savedProject.name} » enregistré avec succès !`, 'success');
-    this.closeProjectFormModal();
-  }
-
-  openNewTaskModal(projectId?: number): void {
-    this.selectedTaskForEdit.set(null);
-    this.selectedProjectIdForTask.set(projectId ?? null);
-    this.isTaskFormModalOpen.set(true);
-  }
-
-  openEditTaskModal(event: { task: TaskModel; projectId?: number }): void {
-    this.selectedTaskForEdit.set(event.task);
-    this.selectedProjectIdForTask.set(event.projectId ?? null);
-    this.isTaskFormModalOpen.set(true);
-  }
-
-  closeTaskFormModal(): void {
-    this.isTaskFormModalOpen.set(false);
-    this.selectedTaskForEdit.set(null);
-    this.selectedProjectIdForTask.set(null);
-  }
-
-  onTaskSaved(savedTask: TaskModel): void {
-    this.projects.update((current) => {
-      if (current.length === 0) return current;
-
-      let taskFound = false;
-      const updated = current.map((p) => {
-        const exists = (p.tasks || []).some((t) => t.id === savedTask.id);
-        if (exists) {
-          taskFound = true;
-          return {
-            ...p,
-            tasks: p.tasks.map((t) => (t.id === savedTask.id ? savedTask : t)),
-          };
-        }
-        return p;
-      });
-
-      if (taskFound) {
-        return updated;
-      }
-
-      const targetId = this.selectedProjectIdForTask() ?? current[0].id;
-      return updated.map((p) =>
-        p.id === targetId ? { ...p, tasks: [...p.tasks, savedTask] } : p
-      );
-    });
-    this.notificationService.show(`Tâche « ${savedTask.title} » enregistrée avec succès !`, 'success');
-    this.closeTaskFormModal();
   }
 
   onTaskStatusChange(event: { projectId: number; taskId: number; newStatus: TaskModel['status'] }): void {

@@ -1,0 +1,8 @@
+<div class="bg-white rounded-3xl shadow-sm border border-indigo-200/80 overflow-hidden">
+  <app-task-form
+    [isSaving]="taskService.saving()"
+    [submitError]="taskService.error()"
+    (taskSubmit)="onTaskSubmit($event)"
+    (cancelEdit)="onCancel()"
+  />
+</div>
